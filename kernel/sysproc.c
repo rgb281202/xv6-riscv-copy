@@ -10,6 +10,7 @@
 extern int procinfo(int);
 extern int procfilter(int);
 extern int proccount(void);
+extern void procstat(void);
 
 extern uint ticks;
 extern struct spinlock tickslock;
@@ -187,4 +188,15 @@ uint64
 sys_pscount(void)
 {
   return proccount();
+}
+
+// System call handler for psstat()
+uint64
+sys_psstat(void)
+{
+  // Call the kernel function that calculates and displays statistics.
+  procstat();
+
+  // Return 0 to indicate successful execution.
+  return 0;
 }
