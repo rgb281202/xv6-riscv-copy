@@ -880,3 +880,86 @@ proccount(void)
 
   return counter;
 }
+
+
+
+/*
+ * Task 4: Implement procstat()
+ *
+ * This function counts how many processes are in each state
+ * and displays the process table statistics.
+ */
+void
+procstat(void)
+{
+  // Six counters for the six possible process states.
+  int unused = 0;
+  int used = 0;
+  int sleeping = 0;
+  int runnable = 0;
+  int running = 0;
+  int zombie = 0;
+
+  struct proc *p;
+
+  // Traverse every entry in the process table.
+  for (p = proc; p < &proc[NPROC]; p++) {
+
+    // Acquire this process's lock before reading its state.
+    acquire(&p->lock);
+
+    // Count the process according to its current state.
+    switch (p->state) {
+
+      case UNUSED:
+        unused++;
+        break;
+
+      case USED:
+        used++;
+        break;
+
+      case SLEEPING:
+        sleeping++;
+        break;
+
+      case RUNNABLE:
+        runnable++;
+        break;
+
+      case RUNNING:
+        running++;
+        break;
+
+      case ZOMBIE:
+        zombie++;
+        break;
+    }
+
+    // Release the lock before examining the next process.
+    release(&p->lock);
+  }
+
+  // UNUSED slots are not allocated processes.
+  int allocated = used + sleeping + runnable + running + zombie;
+
+  // Display the process table statistics.
+  printk("\n");
+  printk("Process Table Statistics\n");
+  printk("------------------------\n");
+
+  printk("Total Process Slots : %d\n", NPROC);
+  printk("Allocated Processes : %d\n", allocated);
+
+  printk("USED                : %d\n", used);
+  printk("SLEEPING            : %d\n", sleeping);
+  printk("RUNNABLE            : %d\n", runnable);
+  printk("RUNNING             : %d\n", running);
+  printk("ZOMBIE              : %d\n", zombie);
+  printk("UNUSED              : %d\n", unused);
+
+  printk("------------------------\n");
+}
+
+
+
